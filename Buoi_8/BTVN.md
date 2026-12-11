@@ -16,7 +16,7 @@ Chỉ cần dùng Sprite hình vuông, hình tròn có sẵn trong Unity; hiển
 
 ![Bố cục mê cung trong video demo](Demo/Preview.png)
 
-Video được quay từ Unity với Scene đã chỉnh lại. Phần chạy demo dùng đầu vào tự động, cùng logic di chuyển và callback vật lý như khi chơi; chữ chú thích chỉ phục vụ minh họa, không phải yêu cầu làm UI.
+Video do người dạy cung cấp, minh họa bài thu thập vật phẩm và về đích trong Unity theo bố cục mê cung đã chỉnh lại. Bài tập chỉ cần hiển thị thông tin qua Console, không bắt buộc làm UI.
 
 ## 3. Thiết lập Scene
 
