@@ -1,4 +1,4 @@
-# BTVN buổi 8 — Thu thập vật phẩm và về đích
+# BTVN buổi 7 — Thu thập vật phẩm và về đích
 
 **Thời gian gợi ý:** 45–60 phút.
 
@@ -12,7 +12,7 @@ Chỉ cần dùng Sprite hình vuông, hình tròn có sẵn trong Unity; hiển
 
 ## 2. Thiết lập Scene
 
-Tạo Scene `BTVN_Buoi8`:
+Tạo Scene `BTVN_Buoi7`:
 
 | Đối tượng | Hình ảnh gợi ý | Component và thiết lập |
 | --- | --- | --- |
@@ -98,15 +98,15 @@ Khi vào Hazard:
 2. Trong Project window, chọn thư mục chứa bài làm. Đảm bảo có Scene, script, Sprite, material và các tài nguyên bài đang sử dụng.
 3. Chọn **Assets → Export Package...**.
 4. Bật **Include dependencies**, kiểm tra danh sách để không thiếu Scene, script hoặc tài nguyên cần thiết.
-5. Nhấn **Export**, đặt tên `HoTen_BTVN_Buoi8.unitypackage` (ví dụ: `NguyenVanAn_BTVN_Buoi8.unitypackage`).
+5. Nhấn **Export**, đặt tên `HoTen_BTVN_Buoi7.unitypackage` (ví dụ: `NguyenVanAn_BTVN_Buoi7.unitypackage`).
 
 File `.unitypackage` đã là gói nén do Unity xuất; không cần nén thêm thành ZIP/RAR hoặc đổi đuôi file. [Hướng dẫn xuất package của Unity](https://docs.unity.cn/6000.3/Documentation/Manual/AssetPackagesCreate.html)
 
 ### Tải lên Google Drive
 
-Tạo thư mục `HoTen_BTVN_Buoi8`, gồm:
+Tạo thư mục `HoTen_BTVN_Buoi7`, gồm:
 
-- File `HoTen_BTVN_Buoi8.unitypackage`.
+- File `HoTen_BTVN_Buoi7.unitypackage`.
 - Video ngắn thể hiện di chuyển, chạm tường, nhặt đồ, vùng nguy hiểm và về đích.
 - File `HuongDan.txt`: phiên bản Unity, tên/đường dẫn Scene cần mở, cách điều khiển, chức năng đã làm và thiết lập cần bổ sung sau khi import (nếu có), như Layer, ma trận va chạm, Input hoặc package cần cài.
 
@@ -118,4 +118,3 @@ Chia sẻ thư mục với quyền **Bất kỳ ai có đường liên kết —
 - Gói phải có đủ mã nguồn và tài nguyên, không bị Missing Script hoặc mất tham chiếu.
 - Ghi rõ các thiết lập project cần làm lại vì file package tài nguyên không thay thế toàn bộ cấu hình project.
 - Chỉ cần nộp thư mục Google Drive trên; không yêu cầu đẩy project lên GitHub.
-
