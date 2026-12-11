@@ -1,0 +1,10 @@
+PASS: Release input stops movement
+PASS: Wall blocks and OnCollisionEnter2D fires
+PASS: Revisit collected item does not add score
+PASS: Two items collected
+PASS: Hazard resets position, stops motion, preserves score
+PASS: Finish rejects incomplete collection
+PASS: All three items collected
+PASS: Completion stops player and blocks further input
+Frames: 1091
+FPS: 30
