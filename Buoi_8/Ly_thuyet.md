@@ -14,6 +14,8 @@ Các ví dụ sử dụng **Unity 6 và game 2D**. Mỗi script được lưu th
 - Kết hợp Input với Rigidbody 2D.
 - Sử dụng đúng callback Collision và Trigger.
 - Làm quen Raycast, OverlapCircle và cách tính hướng xoay 2D.
+- Tạo, chỉnh sửa Prefab, Prefab Variant và hiểu thao tác Unpack.
+- Tạo đối tượng bằng Instantiate và hủy đối tượng bằng Destroy.
 
 ## 1. Vòng đời của MonoBehaviour
 
@@ -789,6 +791,269 @@ Nếu hình gốc hướng lên trên, có thể đặt angleOffset = -90 để 
 Khi xoay nòng súng về kẻ địch hoặc cho một đối tượng nhìn về mục tiêu.
 
 Nếu chính đối tượng có Rigidbody 2D đang được mô phỏng, cần chọn cách điều khiển xoay qua Rigidbody thay vì đồng thời ghi đè Transform.
+
+## 11. Prefab — Tạo mẫu đối tượng dùng lại
+
+### Lý thuyết
+
+**Prefab là một Asset lưu cấu hình của GameObject**, gồm các Component, giá trị thuộc tính và các GameObject con. Từ một Prefab, ta có thể tạo nhiều đối tượng trong Scene mà không phải cấu hình lại từ đầu. [Unity — Prefab](https://docs.unity.com/en-us/engine/6000.0/manual/working-with-gameobjects/prefabs)
+
+Phân biệt:
+
+| Khái niệm | Nằm ở đâu? | Vai trò |
+| --- | --- | --- |
+| Prefab Asset | Project | Mẫu dùng để tạo đối tượng |
+| Prefab Instance | Hierarchy/Scene | Một đối tượng được tạo từ mẫu |
+| Prefab Variant | Project | Biến thể kế thừa cấu hình từ một Prefab gốc |
+
+Ví dụ: Enemy là Prefab gốc; Enemy_Red là một Variant đổi màu đỏ. Trong Scene có thể có nhiều instance của mỗi loại.
+
+### Mục đích sử dụng
+
+Tạo nhiều kẻ địch, viên đạn, vật phẩm hoặc bức tường có cùng cấu hình. Khi cần chỉnh mẫu chung, sửa Prefab thay vì sửa từng đối tượng.
+
+### 11.1. Tạo Prefab
+
+**Thao tác**
+
+1. Tạo hình vuông tên Enemy trong Scene.
+2. Thêm Sprite Renderer và Box Collider 2D; chọn màu mong muốn.
+3. Tạo thư mục `Assets/Prefabs` trong Project.
+4. Kéo Enemy từ Hierarchy vào thư mục Prefabs.
+
+**Kết quả:** Trong Project xuất hiện `Enemy.prefab`; đối tượng trong Scene trở thành instance liên kết với Prefab đó.
+
+Kéo Enemy.prefab từ Project vào Scene hai lần để tạo thêm hai instance. [Unity — Tạo Prefab](https://docs.unity.com/en-us/engine/6000.0/manual/working-with-gameobjects/prefabs/creating)
+
+### 11.2. Chỉnh sửa Prefab và Override
+
+**Lý thuyết**
+
+- Sửa Prefab Asset là thay đổi mẫu chung.
+- Sửa một instance trong Scene có thể tạo **override**: giá trị riêng của instance đó.
+- Instance nhận cập nhật từ Prefab đối với những thuộc tính chưa bị override.
+
+**Thao tác sửa mẫu**
+
+1. Nhấp đúp Enemy.prefab trong Project để mở Prefab Mode.
+2. Chỉnh màu Sprite Renderer hoặc thông số Component.
+3. Lưu Prefab; nếu Auto Save đang bật thì thay đổi được lưu tự động.
+4. Quay lại Scene và quan sát các instance.
+
+**Ví dụ:** Prefab Enemy có màu xanh. Đổi màu riêng một instance thành đỏ. Sau đó đổi màu Prefab gốc thành vàng.
+
+**Kết quả:** Instance có override màu đỏ vẫn đỏ; các instance chưa override màu chuyển sang vàng.
+
+Trong mục Overrides của instance:
+
+| Thao tác | Ý nghĩa |
+| --- | --- |
+| Apply | Đưa thay đổi được chọn từ instance về Prefab Asset |
+| Revert | Bỏ thay đổi riêng được chọn, lấy lại giá trị từ Prefab |
+
+Chỉ Apply những thay đổi muốn dùng chung. Vị trí và cách hiển thị các nút có thể khác theo phiên bản Unity. [Unity — Override Prefab](https://docs.unity.com/en-us/engine/6000.0/manual/working-with-gameobjects/prefabs/override/prefab-instance-overrides)
+
+### 11.3. Prefab Variant
+
+**Lý thuyết**
+
+Prefab Variant kế thừa cấu hình của Prefab gốc và lưu những thay đổi riêng. Đây là quan hệ giữa các Asset, không phải khai báo kế thừa class C#.
+
+**Mục đích sử dụng:** Tạo nhiều loại kẻ địch có cấu trúc chung nhưng khác màu, kích thước hoặc thông số.
+
+**Thao tác**
+
+1. Kéo Enemy.prefab vào Scene.
+2. Chọn instance đó, đổi màu thành đỏ.
+3. Kéo instance vào một vị trí trống trong thư mục Prefabs.
+4. Khi Unity hỏi, chọn **Prefab Variant** và đặt tên Enemy_Red.
+
+**Ví dụ và kết quả:** Enemy_Red có màu đỏ, vẫn kế thừa cấu hình chung từ Enemy. Khi thêm Component mới vào Prefab gốc, Variant kế thừa Component đó; thuộc tính màu đã override vẫn giữ màu đỏ. [Unity — Prefab Variant](https://docs.unity.cn/6000.3/Documentation/Manual/PrefabVariants.html)
+
+### 11.4. Unpack và Unpack Completely
+
+**Lý thuyết**
+
+Unpack tháo liên kết Prefab của instance được chọn, giữ các GameObject và cấu hình hiện tại trong Scene. Prefab Asset trong Project vẫn còn.
+
+**Thao tác**
+
+```text
+Nhấp chuột phải instance trong Hierarchy
+→ Prefab → Unpack
+```
+
+Với Prefab thường không chứa Prefab lồng nhau, kết quả là một GameObject thông thường.
+
+**Phân biệt:**
+
+- Unpack có thể giữ lại các Prefab lồng bên trong. Nếu instance là Variant, thao tác này có thể còn giữ liên kết với Prefab gốc.
+- **Unpack Completely** tháo toàn bộ các liên kết Prefab trong cấu trúc được chọn.
+
+**Ví dụ:** Unpack Completely một instance Enemy, sau đó đổi màu Enemy.prefab trong Project. Đối tượng đã tháo liên kết không nhận cập nhật đó. [Unity — Unpack](https://docs.unity.com/en-us/engine/6000.3/manual/working-with-gameobjects/prefabs/unpacking-prefab-instances)
+
+### Khi nào dùng?
+
+- Prefab: nhiều đối tượng dùng chung cấu hình.
+- Variant: tạo một mẫu biến thể vẫn liên hệ với mẫu gốc.
+- Unpack: cần chỉnh đối tượng độc lập với mẫu.
+
+**Kiểm tra nhanh:** Sửa màu riêng một instance có tự đổi màu tất cả instance khác không? Muốn sửa màu chung thì nên sửa ở đâu?
+
+## 12. Instantiate — Tạo đối tượng khi game đang chạy
+
+### Lý thuyết
+
+Instantiate tạo một bản sao từ đối tượng được truyền vào. Với Prefab GameObject, bản sao có các Component và đối tượng con của mẫu. Hàm trả về đối tượng vừa tạo để ta tiếp tục sử dụng. [Unity — Instantiate](https://docs.unity.com/en-us/engine/6000.0/script-reference/unityengine/object/instantiate)
+
+Trong ví dụ dưới, biến enemyPrefab tham chiếu tới **Prefab Asset trong Project**, còn enemy là **đối tượng vừa tạo trong Scene**.
+
+### Mục đích sử dụng
+
+Sinh kẻ địch, tạo đạn khi bắn hoặc tạo vật phẩm trong lúc chơi.
+
+### Cú pháp
+
+```csharp
+GameObject instance = Instantiate(prefab, position, rotation);
+```
+
+| Tham số | Ý nghĩa |
+| --- | --- |
+| prefab | Đối tượng mẫu cần sao chép |
+| position | Vị trí thế giới của đối tượng mới |
+| rotation | Góc xoay của đối tượng mới |
+
+`Quaternion.identity` biểu diễn góc xoay đơn vị, tương ứng không xoay so với các trục thế giới.
+
+### Chuẩn bị
+
+1. Tạo Enemy.prefab theo mục 11.
+2. Tạo Empty GameObject tên SpawnPoint, đặt tại vị trí muốn sinh Enemy.
+3. Tạo Empty GameObject tên Spawner, gắn script bên dưới.
+4. Kéo Enemy.prefab từ Project vào ô Enemy Prefab.
+5. Kéo SpawnPoint từ Hierarchy vào ô Spawn Point.
+
+### Code mẫu — EnemySpawner.cs
+
+```csharp
+using UnityEngine;
+
+public class EnemySpawner : MonoBehaviour
+{
+    [SerializeField] private GameObject enemyPrefab;
+    [SerializeField] private Transform spawnPoint;
+
+    private void Update()
+    {
+        if (!Input.GetKeyDown(KeyCode.Space))
+        {
+            return;
+        }
+
+        if (enemyPrefab == null || spawnPoint == null)
+        {
+            Debug.LogWarning("Chua gan Prefab hoac SpawnPoint.");
+            return;
+        }
+
+        GameObject enemy = Instantiate(
+            enemyPrefab,
+            spawnPoint.position,
+            spawnPoint.rotation
+        );
+
+        Debug.Log("Da tao: " + enemy.name);
+    }
+}
+```
+
+### Kết quả
+
+Mỗi lần nhấn Space tạo một Enemy tại SpawnPoint. Giữ phím không tạo liên tục vì dùng GetKeyDown.
+
+Nếu không có phần di chuyển, các Enemy có thể chồng lên nhau tại cùng vị trí; quan sát Hierarchy để thấy số đối tượng tăng. Ví dụ này chỉ minh họa tạo đối tượng, chưa cần thêm Rigidbody hay cơ chế chiến đấu.
+
+Prefab gốc trong Project vẫn được giữ nguyên. Các Component của bản sao hoạt động theo vòng đời Unity; nếu mẫu đang tắt thì bản sao cũng được tạo ở trạng thái tắt.
+
+### Khi nào dùng?
+
+Khi đối tượng chỉ cần xuất hiện sau một hành động hoặc một thời điểm trong game. Nếu cần tạo nhiều đối tượng liên tục với tần suất cao, sẽ học thêm Object Pooling ở buổi sau.
+
+**Kiểm tra nhanh:** Nếu spawnPoint.position là `(2, 1, 0)`, đối tượng mới xuất hiện ở đâu? Vì sao nhấn Space nhiều lần nhưng có thể chỉ nhìn thấy một hình?
+
+## 13. Destroy — Hủy đối tượng
+
+### Lý thuyết
+
+Destroy yêu cầu Unity hủy một đối tượng. Có thể hủy GameObject hoặc một Component riêng lẻ, ngay ở cuối chu kỳ xử lý phù hợp hoặc sau một khoảng trễ.
+
+```csharp
+Destroy(gameObject);
+Destroy(gameObject, 3f);
+Destroy(this);
+```
+
+| Lệnh | Ý nghĩa |
+| --- | --- |
+| `Destroy(gameObject)` | Hủy GameObject chứa script, gồm Component và đối tượng con |
+| `Destroy(gameObject, 3f)` | Lên lịch hủy GameObject sau 3 giây thời gian game |
+| `Destroy(this)` | Chỉ hủy Component script hiện tại |
+
+Destroy không hủy tức thì ngay tại dòng gọi. Không dùng nó như một câu lệnh return; các lệnh phía sau trong phương thức vẫn có thể tiếp tục chạy.
+
+Khoảng trễ chịu ảnh hưởng của Time.timeScale. Khi tạm dừng bằng timeScale = 0, thời gian chờ hủy chưa tiếp tục trôi. [Unity — Destroy](https://docs.unity.com/en-us/engine/6000.6/script-reference/unityengine/object/destroy)
+
+### Mục đích sử dụng
+
+Xóa đạn đã hết thời gian tồn tại, kẻ địch bị tiêu diệt hoặc hiệu ứng đã kết thúc.
+
+### Code mẫu — AutoDestroy.cs
+
+Gắn script này lên Enemy.prefab trong Prefab Mode và lưu lại:
+
+```csharp
+using UnityEngine;
+
+public class AutoDestroy : MonoBehaviour
+{
+    [SerializeField] private float lifetime = 3f;
+
+    private void Start()
+    {
+        Destroy(gameObject, lifetime);
+    }
+}
+```
+
+### Ví dụ và kết quả
+
+Dùng EnemySpawner ở mục 12, nhấn Space tạo Enemy:
+
+```text
+Nhấn Space → Enemy được tạo
+→ Start của AutoDestroy chạy
+→ Sau khoảng 3 giây thời gian game, Enemy bị hủy
+```
+
+Mỗi Enemy có thời gian chờ riêng tính từ khi Start của nó chạy. Việc hủy instance trong lúc chơi không xóa Enemy.prefab trong Project.
+
+### Phân biệt Destroy và SetActive(false)
+
+| Thao tác | Kết quả |
+| --- | --- |
+| `Destroy(gameObject)` | Đối tượng bị hủy, không thể bật lại chính instance đó |
+| `gameObject.SetActive(false)` | Đối tượng còn tồn tại nhưng bị tắt; có thể bật lại bằng SetActive(true) |
+
+Nếu chỉ muốn ẩn tạm hoặc dùng lại đối tượng, cân nhắc tắt thay vì hủy.
+
+### Khi nào dùng?
+
+- Đạn bay quá lâu hoặc ra khỏi vùng chơi.
+- Kẻ địch đã bị tiêu diệt.
+- Hiệu ứng chỉ tồn tại trong thời gian ngắn.
+
+**Kiểm tra nhanh:** Muốn chỉ xóa script AutoDestroy mà giữ hình ảnh Enemy thì dùng Destroy(this) hay Destroy(gameObject)?
 
 ## Thực hành cuối buổi — Player có cảm biến
 
