@@ -10,15 +10,7 @@
 
 Chỉ cần dùng Sprite hình vuông, hình tròn có sẵn trong Unity; hiển thị thông tin qua Console, chưa cần UI. Có thể tự thiết kế bố cục mê cung miễn mọi vật phẩm và đích đều có đường đi tới.
 
-## 2. Video minh họa
-
-[Xem hoặc tải video demo](Demo/BTVN_Buoi8_Demo.mp4)
-
-![Bố cục mê cung trong video demo](Demo/Preview.png)
-
-Video do người dạy cung cấp, minh họa bài thu thập vật phẩm và về đích trong Unity theo bố cục mê cung đã chỉnh lại. Bài tập chỉ cần hiển thị thông tin qua Console, không bắt buộc làm UI.
-
-## 3. Thiết lập Scene
+## 2. Thiết lập Scene
 
 Tạo Scene `BTVN_Buoi8`:
 
@@ -32,7 +24,7 @@ Tạo Scene `BTVN_Buoi8`:
 
 Tường tạo đường đi đơn giản; Player không được bắt đầu bên trong tường hoặc vùng Trigger.
 
-## 4. Yêu cầu chức năng
+## 3. Yêu cầu chức năng
 
 ### a. Khởi tạo và điều khiển
 
@@ -74,7 +66,7 @@ Khi vào Hazard:
 - Đủ 3 vật phẩm: in `Hoan thanh man choi!`.
 - Sau khi hoàn thành, Player dừng và không nhận thêm điều khiển di chuyển.
 
-## 5. Gợi ý
+## 4. Gợi ý
 
 - Dùng Start để lưu vị trí xuất phát, khởi tạo trạng thái.
 - Đọc Input theo cách đã học; phân biệt phím đang giữ với phím vừa nhấn.
@@ -84,7 +76,7 @@ Khi vào Hazard:
 - Có thể gọi `SetActive(false)` trên **đối tượng vật phẩm** để tắt sau khi thu thập.
 - Collision cho tường; Trigger cho vật phẩm, vùng nguy hiểm và đích.
 
-## 6. Tự kiểm tra
+## 5. Tự kiểm tra
 
 | Thao tác | Kết quả mong đợi |
 | --- | --- |
@@ -96,7 +88,7 @@ Khi vào Hazard:
 | Vào Finish khi chưa đủ | Chưa hoàn thành |
 | Vào Finish khi đủ 3 vật phẩm | Hoàn thành và dừng điều khiển |
 
-## 7. Nộp bài
+## 6. Nộp bài
 
 **Hình thức nộp:** Xuất bài thành file `.unitypackage`, tải lên Google Drive và nộp link thư mục bài làm.
 
@@ -127,8 +119,3 @@ Chia sẻ thư mục với quyền **Bất kỳ ai có đường liên kết —
 - Ghi rõ các thiết lập project cần làm lại vì file package tài nguyên không thay thế toàn bộ cấu hình project.
 - Chỉ cần nộp thư mục Google Drive trên; không yêu cầu đẩy project lên GitHub.
 
-## Bài mẫu để đối chiếu sau khi làm
-
-[Gói Unity gồm Scene và mã nguồn](Bai_mau/BTVN_Buoi8.unitypackage) · [Hướng dẫn mở bài mẫu](Bai_mau/README.md)
-
-Gói có lời giải mẫu; nên tự hoàn thành bài trước khi mở. Bài mẫu dùng Unity 6, Rigidbody 2D và các callback vật lý thật; bộ quay demo được tách khỏi logic chơi.
