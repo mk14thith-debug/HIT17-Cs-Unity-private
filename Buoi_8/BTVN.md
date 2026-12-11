@@ -98,9 +98,34 @@ Khi vào Hazard:
 
 ## 7. Nộp bài
 
-- Đẩy Unity project lên GitHub, gồm Assets, Packages, ProjectSettings và .gitignore phù hợp.
-- Không đưa Library, Temp, Logs, Obj lên Git.
-- Kèm video ngắn thể hiện các chức năng và README ghi cách điều khiển, phần đã hoàn thành.
+**Hình thức nộp:** Xuất bài thành file `.unitypackage`, tải lên Google Drive và nộp link thư mục bài làm.
+
+### Xuất file package
+
+1. Lưu Scene và các script trước khi xuất.
+2. Trong Project window, chọn thư mục chứa bài làm. Đảm bảo có Scene, script, Sprite, material và các tài nguyên bài đang sử dụng.
+3. Chọn **Assets → Export Package...**.
+4. Bật **Include dependencies**, kiểm tra danh sách để không thiếu Scene, script hoặc tài nguyên cần thiết.
+5. Nhấn **Export**, đặt tên `HoTen_BTVN_Buoi8.unitypackage` (ví dụ: `NguyenVanAn_BTVN_Buoi8.unitypackage`).
+
+File `.unitypackage` đã là gói nén do Unity xuất; không cần nén thêm thành ZIP/RAR hoặc đổi đuôi file. [Hướng dẫn xuất package của Unity](https://docs.unity.cn/6000.3/Documentation/Manual/AssetPackagesCreate.html)
+
+### Tải lên Google Drive
+
+Tạo thư mục `HoTen_BTVN_Buoi8`, gồm:
+
+- File `HoTen_BTVN_Buoi8.unitypackage`.
+- Video ngắn thể hiện di chuyển, chạm tường, nhặt đồ, vùng nguy hiểm và về đích.
+- File `HuongDan.txt`: phiên bản Unity, tên/đường dẫn Scene cần mở, cách điều khiển, chức năng đã làm và thiết lập cần bổ sung sau khi import (nếu có), như Layer, ma trận va chạm, Input hoặc package cần cài.
+
+Chia sẻ thư mục với quyền **Bất kỳ ai có đường liên kết — Người xem**, sao chép link và gửi cho người dạy. Kiểm tra link mở được trước khi nộp.
+
+### Kiểm tra trước khi nộp
+
+- Thử import file vào project Unity mới bằng **Assets → Import Package → Custom Package...**, mở đúng Scene và chạy thử.
+- Gói phải có đủ mã nguồn và tài nguyên, không bị Missing Script hoặc mất tham chiếu.
+- Ghi rõ các thiết lập project cần làm lại vì file package tài nguyên không thay thế toàn bộ cấu hình project.
+- Chỉ cần nộp thư mục Google Drive trên; không yêu cầu đẩy project lên GitHub.
 
 ## Bài mẫu để đối chiếu sau khi làm
 
