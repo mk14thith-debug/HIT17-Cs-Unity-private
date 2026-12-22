@@ -75,14 +75,57 @@ public class ExampleProjectile : MonoBehaviour
 
 **Lý thuyết và mục đích.** Animation Clip lưu giá trị thay đổi theo thời gian. Với nhân vật 2D, mỗi khung có thể đổi thuộc tính **Sprite** của `SpriteRenderer`. Clip có thể phát lặp như `Idle`, `Run` hoặc phát một lần như `Hit`.
 
-**Ví dụ tạo clip Run trong Editor.**
+### 4.1. Thực hành từ Art/Run.png đến FrogRun.anim
 
-1. Nếu ảnh nguồn là spritesheet, đặt **Sprite Mode = Multiple**, mở **Sprite Editor**, cắt các khung theo đúng kích thước ảnh và nhấn **Apply**.
-2. Chọn Player có `SpriteRenderer`, mở **Window → Animation → Animation**, rồi tạo clip `Run.anim`.
-3. Kéo các sprite chạy theo thứ tự lên timeline để tạo keyframe cho `Sprite Renderer → Sprite`.
-4. Chọn asset `Run.anim` và bật **Loop Time**. Làm tương tự cho `Idle`. Với `Hit`, bỏ **Loop Time**.
+Trong demo, **`Art/Run.png` là file ảnh gốc**, còn **`Animations/FrogRun.anim` là clip tạo trong Unity**. File PNG này chứa 12 hình chạy của Ninja Frog xếp trên một hàng. Sau khi cắt ảnh, ta đưa các sprite vào timeline để clip biết cần hiển thị hình nào ở mỗi thời điểm. [Pixel Adventure của Pixel Frog trên itch.io](https://pixelfrog-assets.itch.io/pixel-adventure-1)
 
-**Kết quả.** Khi xem trước clip, các sprite thay nhau xuất hiện tạo chuyển động chạy. Thay đổi thứ tự keyframe sẽ làm chuyển động thay đổi. Để kiểm tra nhanh, kéo một frame ra xa hơn trên timeline và quan sát nhân vật giữ frame đó lâu hơn.
+![Cửa sổ Project có ảnh Run trong Art và clip FrogRun trong Animations](images/animation-art-and-clip.png)
+
+**Bước 1. Import ảnh Run.png.**
+
+1. Nếu làm từ đầu, giải nén bộ Pixel Adventure, lấy ảnh trong `Main Characters/Ninja Frog/Run (32x32).png` rồi kéo vào thư mục `Art` trong Project. Trong demo, file này đã được đặt tên là `Run.png`.
+2. Chọn ảnh trong Project. Chỉnh Inspector theo bảng rồi nhấn **Apply**.
+
+| Thông số | Giá trị ví dụ | Tác dụng |
+|---|---|---|
+| **Texture Type** | `Sprite (2D and UI)` | Dùng ảnh cho nhân vật 2D. |
+| **Sprite Mode** | `Multiple` | Cho phép lấy nhiều sprite từ cùng một file PNG. |
+| **Pixels Per Unit** | `32` | Với giá trị ví dụ này, 32 px tương ứng 1 Unity unit. Nếu đang ghép vào game có PPU khác, dùng PPU phù hợp với tỉ lệ của nhân vật trong game. |
+| **Filter Mode** | `Point (no filter)` | Giữ đường nét pixel rõ khi phóng to. |
+
+**Bước 2. Cắt ảnh thành từng sprite.**
+
+1. Trong Inspector, mở **Sprite Editor** rồi chọn **Slice**.
+2. Chọn **Grid By Cell Size**. Nhập **X = 32**, **Y = 32**, giữ **Offset** và **Padding** ở `0` cho ảnh này, đặt Pivot là **Center**.
+3. Nhấn **Slice**, rồi nhấn **Apply** trong Sprite Editor. Về Project và bấm mũi tên cạnh `Run.png` để xem các sprite con.
+
+**Kết quả.** Ảnh `384 × 32 px` cho 12 sprite `32 × 32 px`, theo thứ tự từ trái sang phải. Nếu chưa có nút **Sprite Editor**, kiểm tra package **2D Sprite** trong Package Manager. [Unity Manual — Sprite Editor](https://docs.unity3d.com/6000.3/Documentation/Manual/SpriteEditor.html)
+
+![Spritesheet Run gốc của Ninja Frog với 12 khung hình chạy](images/ninja-frog-run-sheet.png)
+
+**Bước 3. Tạo GameObject và lưu clip.**
+
+1. Kéo **sprite con đầu tiên** từ Project vào Scene để tạo GameObject có `SpriteRenderer`. Đổi tên thành `Ninja Frog`. Nếu đã có Player, chọn GameObject có `SpriteRenderer` mà bạn muốn animate.
+2. Chọn GameObject, mở **Window → Animation → Animation**, rồi nhấn **Create**. Lưu clip vào `Animations/FrogRun.anim`.
+3. Nếu Player đã có clip, mở danh sách tên clip ở góc trên trái cửa sổ Animation, chọn **Create New Clip…** rồi lưu `FrogRun.anim`. Nếu đang dùng chính scene demo và đã có clip tên này, mở clip sẵn để xem hoặc lưu bản thực hành thành `FrogRun_Practice.anim`.
+
+**Bước 4. Đưa 12 sprite lên timeline.**
+
+1. Trong Project, mở rộng ảnh `Run.png`, chọn từ sprite đầu đến sprite cuối bằng **Shift**. Kiểm tra thứ tự theo dãy chạy trước khi kéo.
+2. Trong Animation Window, chọn clip `FrogRun`, đặt thanh thời gian ở đầu clip, rồi kéo **12 sprite con** vào vùng timeline. Unity tạo các keyframe trên hàng **Sprite Renderer → Sprite**. Mỗi keyframe ghi lại sprite được hiển thị ở thời điểm đó.
+3. Nếu muốn phát **20 hình mỗi giây**, đặt **Samples = 20** và kiểm tra 12 keyframe nằm trên 12 mốc frame liên tiếp. Nếu chúng bị thưa, chỉnh lại khoảng cách keyframe. Có thể kéo thanh thời gian từ đầu đến cuối để kiểm tra từng hình trước khi phát.
+
+**Bước 5. Bật lặp và kiểm tra.**
+
+1. Chọn `FrogRun.anim` trong Project và bật **Loop Time** trong Inspector.
+2. Quay lại Animation Window và nhấn nút **Play** của cửa sổ này để xem trước. Khi chạy game, clip phát khi Animator đi vào state có **Motion = FrogRun**. Nếu muốn thử ngay trong scene trống, dùng `FrogRun` làm state mặc định để **Entry** trỏ tới nó.
+3. Khi thử xong Run, có thể làm tương tự với `Idle.png → FrogIdle.anim`. Với clip phản ứng như `Hit`, tắt **Loop Time** để clip phát một lần.
+
+**Kết quả mong đợi.** Nhân vật chạy tại chỗ, các hình đổi theo thứ tự và clip lặp. Nếu chỉ thấy một hình, hãy kiểm tra hàng **Sprite Renderer → Sprite** có đủ keyframe. Nếu preview phát được mà Play Mode vẫn đứng yên, kiểm tra component **Animator**, Controller và **Motion** của state đang sáng trong Animator.
+
+### 4.2. Nếu art chỉ có một hình
+
+Một sprite đơn vẫn có thể tạo clip bằng cách animate thuộc tính khác. Ví dụ, để tạo hiệu ứng quả táo nảy nhẹ, kéo sprite táo vào Scene, tạo clip `AppleBounce.anim` rồi thêm hàng **Transform → Local Position** trong Animation Window. Đặt **Y = vị trí ban đầu** ở giây `0`, **Y = vị trí ban đầu + 0.2** ở giây `0.3`, rồi đưa **Y** về vị trí ban đầu ở giây `0.6`. Bật **Loop Time** nếu muốn táo nảy liên tục. Khi xem trước, hình quả táo giữ nguyên còn vị trí thay đổi theo keyframe.
 
 ## 5. Animator Controller — State, Transition và Parameter
 
@@ -125,6 +168,56 @@ private void PlayHitAnimation()
 ```
 
 **Kết quả.** Khi đang đứng trên đất và vận tốc ngang tăng lên, Animator chuyển sang `Run`. Khi đang ở trên không, vận tốc Y dương tương ứng `Jump`, âm tương ứng `Fall`. Khi trúng đòn, script gửi trigger để Animator vào `Hit` nếu transition đã được thiết lập. Tên và kiểu parameter trong code cần khớp với Animator.
+
+### 5.1. Inspector của một State — Idle
+
+Bấm vào **ô Idle** trong cửa sổ Animator. Inspector cho biết state này sẽ phát clip nào và phát như thế nào.
+
+![Inspector của state Idle trong Unity](images/animator-state-idle.png)
+
+| Thông số | Ý nghĩa và ví dụ |
+|---|---|
+| **Name, Tag** | `Idle` là tên state. **Tag** là nhãn tùy chọn để script nhận biết một nhóm state, chẳng hạn `Locomotion` cho các state di chuyển. Ví dụ này để trống Tag. |
+| **Motion** | Clip hoặc Blend Tree mà state sẽ phát. Trong ảnh, khi vào `Idle`, Animator phát clip `FrogIdle`. Muốn clip đứng yên phát lặp, chọn asset clip và bật **Loop Time** trong Inspector của clip. |
+| **Speed** | Hệ số phát clip. `1` là tốc độ gốc, `0.5` là chậm một nửa, `2` là nhanh gấp đôi. Trường này điều khiển tốc độ hoạt ảnh. |
+| **Multiplier / Parameter** | Cho phép dùng một Animator parameter kiểu `float` để nhân thêm vào tốc độ clip. Ví dụ giữ **Speed = 1** và đặt parameter `AnimRate = 1.5` để phát nhanh gấp 1.5 lần. |
+| **Motion Time / Parameter** | Cho phép điều khiển vị trí phát trong clip bằng một parameter. Ví dụ dùng giá trị từ `0` đến `1` để chọn vị trí từ đầu đến cuối clip. Với `Idle` phát bình thường, để tùy chọn này tắt. |
+| **Cycle Offset** | Dịch pha phát của clip. Với clip lặp, `0` bắt đầu theo pha gốc và `0.5` dịch nửa vòng. Có thể dùng để hai quái cùng đứng yên nhưng nhúc nhích lệch nhịp. Ô **Parameter** cho phép dùng parameter để thay đổi mức lệch. |
+| **Mirror, Foot IK** | **Mirror** phản chiếu hoạt ảnh Humanoid. **Foot IK** hỗ trợ xử lý vị trí bàn chân của rig Humanoid. Ninja Frog dùng sprite 2D, nên lật hướng bằng `SpriteRenderer.flipX`. |
+| **Write Defaults** | Khi bật, state ghi giá trị mặc định cho các thuộc tính Animator quản lý mà Motion của state này không animate. Ví dụ `Hit` animate màu sprite còn `Idle` chỉ animate hình, thì quay về `Idle` có thể khôi phục màu mặc định. Với ví dụ này, giữ cấu hình mặc định. |
+| **Transitions** | Danh sách các đường **đi ra** từ state đang chọn. **List is Empty** trong ảnh nghĩa là `Idle` chưa có đường đi ra trực tiếp. Đường `Any State → Idle` vẫn có thể tồn tại vì đó là đường đi vào `Idle`. |
+| **Add Behaviour** | Gắn `StateMachineBehaviour` vào state để chạy code khi vào, ở trong hoặc rời state, chẳng hạn phát âm thanh trong `OnStateEnter`. Ví dụ sprite cơ bản chưa cần dùng. |
+
+**Hai chỗ cùng tên Speed.** `Speed = 1` trên ô `Idle` là tốc độ phát clip. `Speed` trong tab **Parameters** là dữ liệu do script cập nhật để chọn state. Trong ví dụ, parameter này lưu độ lớn vận tốc ngang. Có thể đổi **Speed của state** từ `1` thành `0.5` để thấy hoạt ảnh `FrogIdle` chậm lại trong khi ngưỡng quyết định đứng hay chạy vẫn là `0.1`. [Unity Manual — Animation States](https://docs.unity3d.com/6000.3/Documentation/Manual/class-State.html)
+
+### 5.2. Inspector của một Transition — Any State → Idle
+
+Bấm vào **mũi tên Any State → Idle**, thay vì bấm ô Idle. Inspector cho biết **khi nào được chuyển**, **chuyển trong bao lâu** và **bắt đầu clip đích ở đâu**.
+
+![Inspector của transition Any State sang Idle trong Unity](images/animator-transition-any-state-idle.png)
+
+| Thông số | Ý nghĩa và ví dụ |
+|---|---|
+| **Any State → Idle** | Animator có thể xét việc chuyển sang `Idle` từ state hiện tại. Dùng khi muốn áp dụng cùng một quy tắc cho nhiều state. |
+| **Solo, Mute** | Dùng để cô lập khi kiểm tra. **Solo** ưu tiên tập transition đã chọn trong nhóm. **Mute** tắt transition đó. Để cả hai ô trống khi kiểm tra luồng chuyển thông thường. |
+| **Has Exit Time** | Nếu bật, transition có thêm mốc thời gian của clip nguồn. **Exit Time = 0.75** tương ứng mốc 75% thời lượng nguồn. Trong ảnh ô này tắt, nên đường sang `Idle` có thể được xét ngay khi các điều kiện đúng. |
+| **Fixed Duration, Transition Duration** | Khi bật **Fixed Duration**, Duration dùng giây, ví dụ `0.1` là 0.1 giây. Khi tắt, Duration tính theo phần thời lượng của state nguồn. Ví dụ `0.1` là 10% thời lượng nguồn. Sprite 2D có thể bắt đầu thử với Duration bằng `0` để thấy rõ thời điểm đổi hình. |
+| **Transition Offset** | Vị trí bắt đầu trong clip **đích**. `0` phát từ đầu clip, `0.5` phát từ giữa clip. |
+| **Interruption Source, Ordered Interruption** | Điều khiển Animator có thể xét những đường nào để chen ngang khi đang chuyển, và xét theo thứ tự nào. Ví dụ, một yêu cầu `Hit` có thể cần chen ngang lúc nhân vật đang chuyển từ `Idle` sang `Run`. Có thể giữ mặc định khi mới học. |
+| **Can Transition To Self** | Khi mở **Settings** trên đường đi từ Any State, tùy chọn này quyết định transition có thể vào lại state đích khi nó đã là state hiện tại hay không. Với `Any State → Idle`, nên tắt để `FrogIdle` phát tiếp khi nhân vật đứng yên. |
+| **Preview source state, timeline** | Chọn state nguồn để xem thử. Trong ảnh đang xem với nguồn `Idle`, nên hai thanh trên timeline đều ghi `Idle`. Đây là thiết lập xem trước trong Editor. Mũi tên trên graph vẫn là `Any State → Idle`. |
+| **Conditions** | Tất cả điều kiện trong cùng một transition phải đúng. `Less` là nhỏ hơn, `Greater` là lớn hơn. Nút **+** thêm điều kiện, nút **−** xóa điều kiện. |
+
+**Đọc điều kiện trong ảnh.** `Grounded = true` **và** `Speed < 0.1` nghĩa là nhân vật đang chạm đất và gần như không di chuyển ngang.
+
+| Grounded | Speed | Đường sang Idle đủ điều kiện? |
+|---|---:|---|
+| `true` | `0.02` | Có |
+| `true` | `0.10` | Không. `Less 0.1` không bao gồm giá trị bằng 0.1. |
+| `true` | `2.5` | Không. Nhân vật đang di chuyển. |
+| `false` | `0` | Không. Nhân vật đang ở trên không. |
+
+**Thử trong Play Mode.** Cho nhân vật chạy rồi thả phím. Quan sát tab **Parameters** để thấy `Speed` giảm qua `0.1`, sau đó xem state `Idle` sáng lên. Nếu controller có thêm state `Hit`, hãy thử nhận sát thương khi đứng yên. Một đường `Any State → Idle` với hai điều kiện trên cũng có thể kéo nhân vật ra khỏi `Hit` sớm. Để dành thời gian cho clip `Hit`, có thể dùng các đường `Run → Idle`, `Fall → Idle` và một đường ra riêng từ `Hit` có **Has Exit Time**. [Unity Manual — Animation Transitions](https://docs.unity3d.com/6000.3/Documentation/Manual/class-Transition.html)
 
 ## 6. Tính điểm bằng biến static
 
