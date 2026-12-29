@@ -4,11 +4,35 @@ Buổi này dùng **uGUI** trong Unity 6.3. Các scene từ `01` đến `09` tro
 
 ## 1. Canvas — UI nằm ở đâu?
 
-**Lý thuyết.** Canvas xác định nơi Unity vẽ UI. **Screen Space – Overlay** bám theo màn hình. **Screen Space – Camera** được vẽ trên mặt phẳng trước camera đã gán. **World Space** là một object trong scene và có thể đi theo nhân vật. [Unity Scripting API — RenderMode](https://docs.unity3d.com/6000.0/Documentation/ScriptReference/RenderMode.html)
+### Đọc Canvas trong Inspector
 
-**Ví dụ — `01_Canvas`.** Chọn lần lượt `Overlay Canvas`, `Camera Canvas` và `World Space Canvas` rồi xem **Render Mode** trong Inspector. `Camera Canvas` có **Render Camera** và **Plane Distance**. Thử kéo `World Space Canvas` sang bên trong Scene View. Nhãn **World Space** di chuyển theo object, còn hai nhãn trên màn hình vẫn ở vị trí đã đặt.
+Canvas quyết định UI được vẽ ở đâu. Cùng một nhãn TextMeshPro có thể nằm cố định trên màn hình hoặc tồn tại như một vật thể trong scene, tùy vào Canvas chứa nó.
 
-**Khi nào dùng.** Overlay cho HUD, Camera cho giao diện được vẽ qua một camera cụ thể, World Space cho nhãn trên nhân vật hoặc vật thể.
+| Thông số | Ý nghĩa | Khi nào dùng |
+| --- | --- | --- |
+| **Render Mode → Screen Space – Overlay** | Vẽ UI trực tiếp trên màn hình, không cần gán camera. | HUD, menu tạm dừng và các nút luôn bám màn hình. |
+| **Render Mode → Screen Space – Camera** | Vẽ UI trên một mặt phẳng trước camera đã gán. | Khi giao diện cần được vẽ qua một camera cụ thể. |
+| **Render Mode → World Space** | Biến Canvas thành một mặt phẳng trong scene. Position, Rotation và Scale của nó ảnh hưởng cách nhìn thấy từ camera. | Tên trên đầu nhân vật hoặc nút trên một bảng trong thế giới game. |
+| **Render Camera** | Camera dùng để vẽ Canvas ở chế độ Screen Space – Camera. | Gán camera mà màn hình đang dùng để hiển thị giao diện. |
+| **Plane Distance** | Khoảng cách từ Render Camera đến mặt phẳng UI. | Chỉnh vị trí mặt phẳng khi kết hợp UI với vật thể trước camera. Giá trị cần nằm trong vùng camera có thể vẽ. |
+| **Event Camera** | Camera dùng để xác định vị trí con trỏ trên Canvas World Space. | Gán khi người chơi cần bấm nút hoặc tương tác với UI World Space. |
+| **Sort Order / Order in Layer** | Điều chỉnh lớp nào được vẽ phía trên trong cùng ngữ cảnh sắp xếp. Tên trường thay đổi theo Render Mode. | Để hộp thoại phủ HUD. Trong cùng một Canvas, UI con xuất hiện sau trong Hierarchy thường vẽ lên trên UI đứng trước. |
+| **Sorting Layer** | Nhóm thứ tự vẽ của Canvas ở các chế độ có trường này. | Khi cần sắp xếp một nhóm UI so với các đối tượng dùng sorting layer. |
+| **Target Display / Pixel Perfect** | Target Display chọn màn hình đích khi trường này có mặt. Pixel Perfect giúp căn nét UI theo pixel trong chế độ hỗ trợ. | Target Display hữu ích khi xuất nhiều màn hình. Pixel Perfect hữu ích với giao diện pixel art. |
+
+**Ví dụ ngay trên Canvas.** Trong `01_Canvas`, chọn `World Space Canvas` và kéo sang phải trong Scene View. Chữ **World Space** đi theo object. Chọn `Camera Canvas` để xem camera được gán và `Overlay Canvas` để thấy chế độ này dùng được mà không cần ô Render Camera. [Unity Manual — Canvas](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/class-Canvas.html)
+
+### Đọc Canvas Scaler trong Inspector
+
+| Thông số | Ý nghĩa | Khi nào dùng |
+| --- | --- | --- |
+| **UI Scale Mode** | **Constant Pixel Size** dùng kích thước theo pixel với Scale Factor. **Scale With Screen Size** đổi tỉ lệ theo kích thước cửa sổ. **Constant Physical Size** dựa vào DPI để giữ kích thước vật lý. | Chọn **Scale With Screen Size** cho giao diện game cần chạy ở nhiều độ phân giải. Dùng Constant Physical Size khi có yêu cầu theo kích thước vật lý và biết DPI thiết bị. |
+| **Reference Resolution** | Kích thước làm mốc để thiết kế bố cục. | Ví dụ buổi này dùng `1280 × 720` làm mốc bố trí UI. |
+| **Screen Match Mode** | **Match Width Or Height** chọn cách cân theo chiều rộng và chiều cao. **Expand** mở rộng vùng bố cục khi khác tỉ lệ, còn **Shrink** thu vùng bố cục theo chiều cần thiết. | Dùng Match Width Or Height khi muốn chủ động chọn chiều ưu tiên. |
+| **Match** | `0` ưu tiên chiều rộng, `1` ưu tiên chiều cao, `0.5` cân bằng giữa hai chiều. | Dùng khi Screen Match Mode là **Match Width Or Height**. |
+| **Reference Pixels Per Unit** | Mốc so sánh với Pixels Per Unit của sprite khi đưa sprite vào UI. | Quan tâm khi nhiều sprite cần nhất quán về kích thước gốc và cách vẽ. |
+
+**Ví dụ ngay trên Canvas Scaler.** Mở `02_RectTransform`, chuyển Game View sang `4:3` rồi thử **Match = 0** và **Match = 1** trên Canvas. So sánh kích thước chữ ở hai lần thử. Anchor của các nhãn vẫn giữ nhiệm vụ bám góc, còn Canvas Scaler thay đổi tỉ lệ hiển thị. [Unity Manual — Canvas Scaler](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/script-CanvasScaler.html)
 
 ![Ba nhãn của ba Canvas trong Game View](images/scene-01-canvas.png)
 
@@ -82,11 +106,24 @@ Nếu hai lề đều bằng `30`, cha rộng `600` thì thanh rộng `540`. Khi
 
 ## 3. Image — Làm thanh HP
 
-**Lý thuyết.** **Source Image** là sprite dùng để vẽ. **Color** tô màu sprite. Với **Image Type = Filled**, `fillAmount` là phần ảnh được hiển thị, từ 0 đến 1.
+### Đọc Image trong Inspector
 
-**Ví dụ — `03_Image`.** Trước khi bấm Play, chọn `HP Fill` trong Hierarchy. Xem sprite đang gán ở **Source Image** và giữ **Color** ở trắng. Với **Image Type = Filled**, **Fill Method = Horizontal**, thử đổi **Fill Amount** từ `1` xuống `0.5` để thấy phần ảnh còn một nửa. `HP Background` là thanh xám giúp nhìn được chiều dài ban đầu.
+Image vẽ một sprite trong vùng Rect Transform. Có thể dùng sprite để hiện icon, vẽ nền hoặc tạo phần đầy của thanh máu.
 
-**Khi nào dùng.** Dùng Image để hiển thị sprite. Khi làm thanh máu, gán `fillAmount = HP hiện tại / HP tối đa`. Trong Play Mode, **Take hit** giảm HP và **Refill** hồi đầy. Script gắn trên Canvas và nhận hai trường **Fill** và **Label**.
+| Thông số | Ý nghĩa | Khi nào dùng |
+| --- | --- | --- |
+| **Source Image** | Sprite được vẽ. Kích thước hiển thị do Rect Transform quyết định. | Gán icon, ảnh nút hoặc sprite dùng để vẽ thanh máu. |
+| **Color** | Màu nhân lên sprite. Trắng giữ màu gốc của sprite. Kênh A điều chỉnh độ trong suốt. | Giữ trắng cho ví dụ này. Giảm A khi muốn làm Image mờ. |
+| **Material** | Material dùng khi vẽ Image. | Để mặc định với Image thông thường. Gán material khi cần shader UI riêng. |
+| **Image Type** | **Simple** vẽ sprite thông thường. **Sliced** giữ viền nhờ border đã thiết lập trong Sprite Editor. **Tiled** lặp sprite. **Filled** vẽ một phần của ảnh. | Simple cho icon, Sliced cho nền co giãn, Tiled cho nền lặp và Filled cho thanh máu hoặc hồi chiêu. |
+| **Preserve Aspect / Set Native Size** | Preserve Aspect giữ tỉ lệ gốc khi vẽ. Set Native Size đặt lại Rect Transform theo kích thước tự nhiên của sprite. Các tùy chọn xuất hiện tùy loại Image. | Giữ tỉ lệ để quả táo không bị kéo dẹt. Dùng kích thước gốc để bắt đầu bố trí một icon. |
+| **Fill Method** | Cách phần ảnh lộ ra. **Horizontal** theo chiều ngang, **Vertical** theo chiều dọc và **Radial** theo góc. | Horizontal cho thanh HP. Radial 360 cho biểu tượng hồi chiêu hình tròn. |
+| **Fill Origin / Clockwise** | Origin chọn phía bắt đầu. Clockwise chọn chiều quét khi dùng kiểu Radial. | Chọn **Left** để thanh HP giữ phần đầy từ trái sang phải. |
+| **Fill Amount** | Tỉ lệ hiển thị từ `0` đến `1`. `0.5` là một nửa, `1` là toàn bộ. | Gán `(float)hp / maxHp` để nối lượng máu với hình hiển thị. |
+| **Raycast Target / Raycast Padding** | Raycast Target cho phép Image tham gia nhận diện con trỏ. Raycast Padding điều chỉnh vùng kiểm tra quanh hình chữ nhật. | Bật cho ảnh nhận thao tác của nút. Tắt trên phần đầy của thanh HP khi nó chỉ hiển thị. |
+| **Maskable** | Cho phép phần hiển thị của Image bị cắt bởi UI Mask của cha. | Dùng khi Image nằm trong vùng cuộn hoặc khung có mặt nạ. |
+
+**Ví dụ trong `03_Image`.** Trước khi bấm Play, chọn `HP Fill`, giữ **Type = Filled**, **Method = Horizontal**, **Origin = Left** và thử Fill Amount `1 → 0.5 → 0`. Thanh xám `HP Background` vẫn giữ chiều dài ban đầu. Sau đó bấm Play để script đặt lại HP đầy. Bấm **Take hit** hai lần để thấy code đưa Fill Amount về `0.5`, rồi thử **Refill**. [Unity Manual — Image](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/script-Image.html)
 
 ```csharp
 using TMPro;
@@ -130,9 +167,23 @@ public class HealthBarExample : MonoBehaviour
 
 ## 4. TextMesh Pro — Đếm táo
 
-**Lý thuyết.** Trong Canvas, chọn **UI → Text - TextMeshPro** để tạo chữ. Khi project mới thiếu tài nguyên, dùng **Import TMP Essential Resources** trong hộp thoại của Unity. Thuộc tính `TMP_Text.text` nhận chuỗi. Dùng `ToString()` để hiển thị một số nguyên.
+### Đọc TextMeshPro trong Inspector
 
-**Ví dụ — `04_TextMeshPro`.** Chọn `Fruit Count` trong Hierarchy để xem **Text Input** và **Font Size** trong Inspector. Trên Canvas, `FruitTextExample` nhận ô **Fruit Text**. Bấm **Collect apple** ba lần trong Play Mode để xem `TMP_Text.text` đổi từ `0` lên `3`.
+Tạo chữ trong Canvas bằng **UI → Text - TextMeshPro**. Component dùng cho trường hợp này là `TextMeshProUGUI`. Code có thể dùng kiểu `TMP_Text` để đổi chuỗi hiển thị. Nếu Unity hỏi khi dùng TMP lần đầu, chọn **Import TMP Essential Resources**.
+
+| Thông số | Ý nghĩa | Khi nào dùng |
+| --- | --- | --- |
+| **Text Input** | Chuỗi đang hiển thị. Khi script gán `text` trong Play Mode, giá trị hiển thị đổi theo script. | Nhập tiêu đề cố định hoặc đặt giá trị ban đầu như `0`. |
+| **Font Asset / Material Preset** | Font Asset cung cấp các ký tự. Material Preset là kiểu vật liệu của font, có thể chứa viền hoặc hiệu ứng chữ. | Dùng font có đủ ký tự tiếng Việt khi viết giao diện tiếng Việt. Chọn preset mặc định cho nhãn đếm. |
+| **Font Style / Font Size** | Style cung cấp kiểu như đậm hoặc nghiêng. Size là cỡ chữ trong UI. | Chữ số trong HUD cần dễ đọc ở khoảng cách người chơi thường nhìn. |
+| **Auto Size / Min / Max** | Tự tìm cỡ chữ phù hợp với khung trong giới hạn đã đặt. | Có thể dùng cho nội dung dài ngắn thay đổi. Dùng cỡ cố định để các ô số cùng hàng không đổi cỡ khi thêm chữ số. |
+| **Vertex Color / Color Gradient** | Màu chữ và tùy chọn chuyển màu giữa các góc ký tự. | Giữ màu trắng của scene mẫu để tập trung vào nội dung đang thay đổi. |
+| **Alignment** | Căn chữ ngang và dọc bên trong Rect Transform. | Căn giữa cho bộ đếm độc lập. Căn phải nếu muốn hàng đơn vị của nhiều số nằm thẳng nhau. |
+| **Spacing Options / Margins** | Spacing Options chỉnh khoảng cách chữ, từ, dòng hoặc đoạn. Margins tạo khoảng cách từ chữ tới các mép của vùng hiển thị. | Dùng để giữ chữ cách mép nút hoặc làm đoạn hướng dẫn dễ đọc. |
+| **Wrapping / Overflow** | Wrapping điều khiển việc xuống dòng. Overflow quyết định cách xử lý khi chữ không vừa khung, chẳng hạn **Ellipsis** hiện dấu ba chấm. | Cho phép xuống dòng với hướng dẫn dài. Dùng một dòng cho bộ đếm ngắn. |
+| **Rich Text / Raycast Target** | Rich Text cho phép thẻ như `<b>`. Raycast Target cho phép phần chữ tham gia nhận diện con trỏ. | Dùng Rich Text nếu cần nhấn mạnh vài từ. Tắt Raycast Target cho nhãn chỉ để đọc. |
+
+**Ví dụ trong `04_TextMeshPro`.** Chọn `Fruit Count` trước Play. Đổi **Text Input** và **Alignment** để xem chữ đổi nội dung và vị trí bên trong cùng một khung. Khi bấm Play, script đặt lại giá trị `0`. Bấm **Collect apple** ba lần để thấy `TMP_Text.text` đổi thành `3`. [Unity Manual — TextMeshPro UI](https://docs.unity3d.com/Packages/com.unity.textmeshpro@3.2/manual/TMPObjectUIText.html)
 
 ```csharp
 using TMPro;
@@ -164,9 +215,21 @@ public class FruitTextExample : MonoBehaviour
 
 ## 5. Button — Gọi hàm từ On Click
 
-**Lý thuyết.** Button phát sự kiện `onClick` khi người dùng bấm. Có thể kéo object có script vào danh sách **On Click()** trong Inspector, hoặc đăng ký một phương thức bằng `button.onClick.AddListener(ToggleApple)` trong C#. Nếu dùng listener bằng code trong `OnEnable`, gỡ listener tương ứng trong `OnDisable`. Mỗi hành động chỉ cần nối theo một cách.
+### Đọc Button trong Inspector
 
-**Ví dụ — `05_Button`.** Hai nút đều ẩn hoặc hiện cùng một quả táo. Chọn nút **Inspector** và xem mục **On Click()** đã gán `FruitButtonExample.ToggleApple`. Chọn nút **C#** và xem danh sách **On Click()** để trống. Nút này được kéo vào ô **Button From Code** của `FruitButtonExample` trên Canvas. Script dùng `AddListener` để nối hàm khi chạy.
+Button gọi sự kiện `onClick` khi người dùng bấm hợp lệ. Một Button thường có Image để vẽ nền và một object con để hiện chữ. Component Button xử lý việc chọn, bấm và gọi hàm.
+
+| Thông số | Ý nghĩa | Khi nào dùng |
+| --- | --- | --- |
+| **Interactable** | Cho phép Button nhận thao tác kích hoạt. Khi tắt, nút có thể vẫn hiện trên màn hình. | Tắt nút Confirm khi người dùng chưa chọn mục cần thiết. |
+| **Transition** | Cách nút đổi hình thức theo trạng thái. **None** giữ nguyên, **Color Tint** đổi màu, **Sprite Swap** đổi sprite và **Animation** dùng Animator. | Color Tint mặc định đủ để thấy đang trỏ vào hoặc nhấn nút. Animation dùng khi cần hiệu ứng riêng. |
+| **Target Graphic** | Image hoặc Graphic mà hiệu ứng Transition tác động lên. | Thường kéo Image nền của chính nút vào đây. |
+| **Normal / Highlighted / Pressed / Selected / Disabled Color** | Màu khi bình thường, được trỏ vào, đang nhấn, đang được chọn và bị vô hiệu hóa. | Để người dùng nhận ra nút đang được bàn phím chọn hoặc không thể bấm. |
+| **Color Multiplier / Fade Duration** | Hệ số của màu và thời gian chuyển màu trong Color Tint. | Giữ giá trị mặc định trong bài cơ bản. |
+| **Navigation** | Cách chuyển vùng chọn giữa các nút. **Automatic** để Unity tìm nút theo hướng, **Horizontal** hoặc **Vertical** giới hạn hướng, **Explicit** gán từng hướng, **None** bỏ điều hướng giữa các control. | Dùng Explicit khi bố cục cần thứ tự điều hướng rõ ràng. |
+| **On Click ()** | Danh sách hàm được gọi. Mỗi dòng chọn một object nhận sự kiện và một hàm trên object đó. | Nối hành động cố định như mở menu. Khi cần nối lúc chạy, dùng `button.onClick.AddListener(...)`. |
+
+**Ví dụ trong `05_Button`.** Chọn nút **Inspector** và xem `FruitButtonExample.ToggleApple` trong **On Click ()**. Sau đó chọn nút **C#**. Danh sách On Click của nút này trống vì script trên Canvas dùng **Button From Code** để đăng ký. Bấm **Inspector** để ẩn táo và **C#** để hiện lại. Thử tắt **Interactable** trên một nút trong Play Mode và bấm lại. Mỗi nút chỉ cần đăng ký hàm theo một cách để một lần bấm chỉ đảo trạng thái một lần. [Unity Manual — Button](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/script-Button.html)
 
 ```csharp
 using UnityEngine;
@@ -204,9 +267,22 @@ public class FruitButtonExample : MonoBehaviour
 
 ## 6. Slider — Chỉnh âm lượng tiếng thử
 
-**Lý thuyết.** **Min Value** là giá trị ở đầu thanh, **Max Value** là giá trị ở cuối thanh, còn **Value** là giá trị hiện tại. `onValueChanged` phát sự kiện khi Value thay đổi. Với âm lượng, đặt khoảng `0–1` và tắt **Whole Numbers** để chọn được giá trị lẻ.
+### Đọc Slider trong Inspector
 
-**Ví dụ — `06_Slider`.** Chọn `Volume Slider` trong Inspector. Quan sát **Min Value = 0**, **Max Value = 1**, **Value = 0.65**. Bấm Play rồi kéo thanh tới giữa. Value bằng khoảng `0.5` và chữ hiện khoảng `50%`. Canvas có `VolumeSlider` với tham chiếu tới Slider, nhãn phần trăm và AudioSource. Nút **Test sound** gọi `PlayPreview()` để nghe thử.
+Slider cho người dùng chọn một số trong một khoảng. Cần tách **giá trị hiện tại** khỏi **hình biểu diễn vị trí núm**. Script nhận số đó rồi quyết định dùng nó cho âm lượng, độ nhạy hoặc một thiết lập khác.
+
+| Thông số | Ý nghĩa | Khi nào dùng |
+| --- | --- | --- |
+| **Min Value / Max Value** | Hai đầu của khoảng giá trị. | Dùng `0–1` cho âm lượng AudioSource, hoặc `1–5` khi cần chọn một mức nguyên. |
+| **Value** | Giá trị hiện tại của Slider. Vị trí giữa thanh biểu diễn nửa khoảng từ Min tới Max. | Với `0–1`, giữa thanh là `0.5`. Với `0–100`, giữa thanh là `50`. |
+| **Whole Numbers** | Giới hạn Value ở số nguyên. | Bật để chọn cấp độ nguyên. Tắt cho âm lượng `0–1` để chọn được giá trị giữa hai đầu. |
+| **Direction** | Hướng giá trị tăng. Có thể đặt trái sang phải, phải sang trái, dưới lên hoặc trên xuống. | Left To Right cho âm lượng ngang. Bottom To Top cho thanh dọc. |
+| **Fill Rect** | Rect Transform của phần được tô theo giá trị hiện tại. | Gán phần Fill nếu muốn thanh thể hiện trực quan tỉ lệ đã chọn. |
+| **Handle Rect** | Rect Transform của núm kéo. | Gán núm để nhìn và kéo vị trí hiện tại. |
+| **Interactable / Transition / Target Graphic / Navigation** | Các thiết lập thao tác, phản hồi hình ảnh và điều hướng tương tự Button. | Ví dụ Target Graphic thường trỏ vào ảnh của núm để núm đổi trạng thái khi được chọn. |
+| **On Value Changed (Single)** | Gọi listener khi giá trị đổi và có thể truyền giá trị `float` mới qua lựa chọn động. | Nối với hàm cập nhật âm lượng, nhãn phần trăm hoặc áp dụng thay đổi tức thì. |
+
+**Ví dụ trong `06_Slider`.** Chọn `Volume Slider` để xem `Min = 0`, `Max = 1` và `Value = 0.65`. Trong Play Mode, kéo tới giữa rồi bấm **Test sound**. Script `VolumeSlider` lấy khoảng `0.5`, đặt vào `AudioSource.volume` và đổi chữ thành khoảng `50%`. Tạm bật **Whole Numbers** trong Play Mode để thấy với khoảng `0–1` chỉ còn hai giá trị. Scene đăng ký listener trong code, vì vậy **On Value Changed** có thể trống trong Inspector. [Unity Manual — Slider](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/script-Slider.html)
 
 ```csharp
 using TMPro;
@@ -251,9 +327,20 @@ public class VolumeSlider : MonoBehaviour
 
 ## 7. Raycast Target — Lớp nào nhận thao tác bấm?
 
-**Lý thuyết.** Graphic bật **Raycast Target** có thể được `GraphicRaycaster` phát hiện dưới con trỏ. Nếu có một Image nằm trước Button, Image đó có thể chặn nút dù nó trong suốt.
+### Theo dõi thao tác bấm trong Inspector
 
-**Ví dụ — `07_RaycastTarget`.** Một Image trong suốt tên `Cover raycast target` nằm trên nút **Test click**. Khi dòng trạng thái hiện **Raycast Target: ON**, bấm **Test click** và quan sát số lượt bấm giữ nguyên. Bấm **Toggle blocker** để tắt thuộc tính **Raycast Target** của Image, rồi bấm **Test click** lần nữa. Số tăng lên nhờ `FruitTextExample` từ mục 4.
+EventSystem nhận thao tác con trỏ qua input module. Graphic Raycaster trên Canvas tìm các Graphic tại điểm bấm. Graphic bật **Raycast Target** có thể xuất hiện trong kết quả và một Graphic nằm trước nút có thể che nút dù trong suốt.
+
+| Vị trí trong Inspector | Thông số | Khi nào dùng |
+| --- | --- | --- |
+| **Image hoặc TextMeshPro** | **Raycast Target** cho phép Graphic tham gia kiểm tra điểm bấm. **Raycast Padding** mở rộng hoặc thu hẹp vùng kiểm tra từ Rect Transform. | Bật trên bề mặt nhận tương tác. Tắt trên chữ, icon và ảnh chỉ để hiển thị. |
+| **Image → Color** | Kênh A điều khiển độ trong suốt nhìn thấy. | Đặt A bằng `0` khi cần một vùng trong suốt. Nếu vùng ấy cũng cần cho thao tác đi xuyên qua thì tắt Raycast Target. |
+| **Graphic Raycaster → Ignore Reversed Graphics** | Bỏ qua Graphic quay mặt ra xa hướng raycast khi bật. | Hữu ích với UI World Space có thể xoay. |
+| **Graphic Raycaster → Blocking Objects / Blocking Mask** | Chọn collider 2D hoặc 3D và layer có thể che tia ở chế độ Canvas tương ứng. | Dùng khi vật thể trong scene cần che tương tác với UI. Ví dụ lớp phủ trong bài chỉ dùng UI Graphic. |
+| **EventSystem → First Selected** | Chọn UI nhận vùng chọn ban đầu nếu thiết lập. | Dùng khi menu hỗ trợ điều hướng bằng bàn phím hoặc tay cầm. |
+| **EventSystem → Send Navigation Events / Drag Threshold** | Cho phép sự kiện điều hướng và đặt số pixel tối thiểu để bắt đầu kéo. | Cần khi thiết kế menu có điều hướng hoặc UI kéo thả. |
+
+**Ví dụ trong `07_RaycastTarget`.** Chọn `Cover raycast target` và đối chiếu hai trường **Color** và **Raycast Target**. Lúc mới Play, ảnh trong suốt vẫn bật Raycast Target nên bấm **Test click** không tăng bộ đếm. Bấm **Toggle blocker** để trạng thái thành OFF rồi bấm **Test click**. Số đổi thành `1` dù ảnh vẫn trong suốt. [Unity Manual — Graphic Raycaster](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/script-GraphicRaycaster.html)
 
 ```csharp
 using TMPro;
@@ -273,17 +360,28 @@ public class RaycastExample : MonoBehaviour
 }
 ```
 
-**Khi nào dùng.** Giữ Raycast Target trên ảnh nhận bấm của Button. Tắt trên hình trang trí và text khi chúng chỉ để hiển thị.
-
 ![Raycast Target tắt và nút Test click đã đếm được một lần bấm](images/scene-07-raycast-target.png)
 
 *Khi chuyển sang OFF, Image trong suốt thôi chặn thao tác. Bấm Test click một lần và bộ đếm tăng từ 0 lên 1.*
 
 ## 8. HUD — Ghép máu, giáp, điểm và wave
 
-**Lý thuyết.** HUD gom các thông tin cần xem trong lúc chơi. Tách dữ liệu như `hp`, `shield`, `score` và `wave` khỏi phần hiển thị. Mỗi lần dữ liệu thay đổi, gọi một hàm cập nhật toàn bộ vùng HUD liên quan.
+### Đọc các trường HUD trong Inspector
 
-**Ví dụ — `08_ForestHUD`.** Góc trên trái có thanh **HP** và **Shield**. Góc trên phải có **Score** và **Wave**. Ba nút ở đáy giả lập sự kiện trong game để quan sát HUD. Chọn Canvas để xem `ForestHud` nhận hai Image và bốn ô TMP trong Inspector.
+HUD là cách tổ chức UI để người chơi xem thông tin trong lúc chơi. Scene này dùng Image để hiện tỉ lệ và TextMeshPro để hiện số chính xác. Component `ForestHud` trên Canvas giữ dữ liệu và gọi `RefreshHud()` sau mỗi thay đổi.
+
+| Thông số trên Canvas | Gán gì | Khi nào dùng |
+| --- | --- | --- |
+| **Hp Fill** | Image `HP Fill` có **Type = Filled**. Code gán `hp / MaxHp` sau khi đổi sang số thực. | Cần nhìn nhanh lượng máu còn lại qua độ dài thanh. |
+| **Shield Fill** | Image `Shield Fill` có **Type = Filled**. Code gán `shield / MaxShield`. | Cần thấy giáp còn bao nhiêu trước khi sát thương trừ vào HP. |
+| **Hp Text / Shield Text** | Hai ô TMP hiện dạng `hiện tại / tối đa`. | Hiện giá trị cụ thể ngay cạnh thanh. |
+| **Score Text / Wave Text** | Hai ô TMP hiện điểm và số đợt hiện tại. | Hiện giá trị thay đổi theo hành động của người chơi hoặc tiến trình màn. |
+| **Button → On Click ()** | **Take hit** gọi `TakeHit()`, **Collect fruit** gọi `Collect()` và **Next wave** gọi `NextWave()`. | Các nút giả lập sự kiện để thử HUD. Trong game, cùng các hàm có thể được gọi từ va chạm, thu thập hoặc hệ thống đợt. |
+| **Rect Transform → Anchors** | HP và giáp bám góc trái trên. Điểm và đợt bám góc phải trên. | Giữ vị trí quen thuộc khi người chơi đổi kích thước cửa sổ. |
+
+`MaxHp = 100`, `MaxShield = 40` và các biến dữ liệu của ví dụ nằm trong code. Inspector của `ForestHud` hiện sáu trường tham chiếu có `[SerializeField]` để nối đúng phần hiển thị.
+
+**Ví dụ trong `08_ForestHUD`.** Bấm **Take hit** một lần. Giáp từ `40` còn `15`, còn HP vẫn `100`. Bấm thêm lần nữa. Giáp về `0` và HP còn `90`. Sau đó bấm **Collect fruit** và **Next wave** để kiểm tra điểm và đợt cập nhật ở góc phải.
 
 ```csharp
 using TMPro;
@@ -349,9 +447,25 @@ public class ForestHud : MonoBehaviour
 
 ## 9. Canvas Group — Mở và đóng bảng hướng dẫn
 
-**Lý thuyết.** **Alpha** đổi độ trong suốt của cả nhóm. **Interactable** cho phép hoặc ngăn tương tác với các UI bên trong. **Blocks Raycasts** quyết định nhóm có chặn con trỏ hay không. Nhóm có alpha bằng 0 vẫn có thể chặn thao tác nếu quên tắt Blocks Raycasts.
+### Đọc Canvas Group trong Inspector
 
-**Ví dụ — `09_CanvasGroup`.** Chọn `Help panel group` trong Inspector lúc đang Play. Bấm **Open guide** để bảng hiện dần, rồi bấm **Close** và quan sát ba trường **Alpha**, **Interactable** và **Blocks Raycasts**. Bảng nằm ngay trên nút mở để học viên thử bấm nút lần nữa sau khi đóng. Object tiếp tục hoạt động để `Update()` chạy hiệu ứng.
+Canvas Group điều khiển một nhóm UI từ object cha. Có thể đổi độ trong suốt, khả năng bấm và việc chặn con trỏ của nhiều phần tử cùng lúc.
+
+| Thông số | Ý nghĩa | Khi nào dùng |
+| --- | --- | --- |
+| **Alpha** | Độ đậm của cả nhóm từ `0` đến `1`. `0` trong suốt, `1` giữ độ đậm gốc. Độ đậm còn chịu ảnh hưởng của Graphic và các nhóm liên quan phía trên. | Tạo hiệu ứng hiện hoặc mờ dần của menu. |
+| **Interactable** | Cho phép các control bên trong như Button và Slider nhận tương tác. | Tắt khi đóng bảng hoặc khi bảng đang chờ xử lý. |
+| **Blocks Raycasts** | Khi bật, các Graphic phù hợp trong nhóm có thể chặn thao tác tới UI phía dưới. Khi tắt, tia UI bỏ qua nhóm. | Bật khi một hộp thoại cần che nút bên dưới. Tắt sau khi đóng để người dùng bấm lại được. |
+| **Ignore Parent Groups** | Cho phép nhóm được xét độc lập với thiết lập tương tác và lọc raycast của các Canvas Group cha. | Dùng khi có chủ đích cho nhóm con xử lý riêng. Giữ tắt trong ví dụ để theo nhóm cha. |
+| **PanelFade → Fade Speed** | Tốc độ đổi Alpha của script đi kèm. Ví dụ đặt `5`, nên đi hết khoảng `0–1` trong khoảng `0.2` giây. | Giảm để quan sát hiệu ứng lâu hơn. Script dùng `Time.unscaledDeltaTime` nên hiệu ứng vẫn chạy lúc game tạm dừng. |
+
+| Trạng thái trong scene | Alpha | Interactable | Blocks Raycasts |
+| --- | --- | --- | --- |
+| Đã đóng | `0` | Tắt | Tắt |
+| Bắt đầu mở | Tăng dần tới `1` | Bật | Bật |
+| Bắt đầu đóng | Giảm dần tới `0` | Tắt | Tắt |
+
+**Ví dụ trong `09_CanvasGroup`.** Chọn `Help panel group` trong Play Mode. Bấm **Open guide** để quan sát cả nhóm hiện lên, rồi bấm **Close**. Hai ô tương tác tắt ngay khi bảng bắt đầu mờ. Bấm lại **Open guide** để thấy nút phía dưới đã nhận thao tác. Có thể giảm **Fade Speed** trong Play Mode để dễ nhìn Alpha thay đổi. [Unity Manual — Canvas Group](https://docs.unity3d.com/Packages/com.unity.ugui@2.0/manual/class-CanvasGroup.html)
 
 ```csharp
 using UnityEngine;
