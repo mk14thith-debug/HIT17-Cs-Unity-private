@@ -16,7 +16,61 @@ Buổi này dùng **uGUI** trong Unity 6.3. Các scene từ `01` đến `09` tro
 
 ## 2. Rect Transform — Anchor, Pivot và Stretch
 
-**Lý thuyết.** **Anchor** xác định vùng hoặc điểm UI bám theo trên object cha. **Pivot** là điểm dùng khi đổi tỉ lệ và xoay. **Stretch** xuất hiện khi hai anchor của một trục có vị trí khác nhau. Bề rộng hoặc chiều cao lúc đó phụ thuộc kích thước object cha và các offset. **Canvas Scaler** điều chỉnh tỉ lệ UI theo kích thước màn hình.
+### Đọc Rect Transform trong Inspector
+
+**Rect Transform** mô tả vị trí và kích thước hình chữ nhật của một UI như Text, Image hoặc Button. **Anchor** chọn mốc trên object cha. **Pivot** chọn điểm trên chính UI. Khi hai Anchor trùng nhau, **Position** cho biết Pivot lệch khỏi mốc Anchor bao nhiêu.
+
+![Inspector của nhãn Top Left với Anchor ở góc trái trên và Pivot ở tâm](images/scene-02-rect-transform-inspector.png)
+
+#### Anchor — UI bám vào đâu trên object cha?
+
+`Anchors Min` và `Anchors Max` dùng tọa độ theo tỉ lệ của Rect Transform cha. Trên trục X, `0` là mép trái và `1` là mép phải. Trên trục Y, `0` là mép dưới và `1` là mép trên.
+
+| Giá trị Anchor | Vị trí trên object cha |
+| --- | --- |
+| `(0, 0)` | Góc trái dưới |
+| `(0, 1)` | Góc trái trên |
+| `(0.5, 0.5)` | Tâm |
+| `(1, 1)` | Góc phải trên |
+
+Trong ảnh, **Min = Max = `(0, 1)`** nên nhãn dùng góc trái trên của object cha làm mốc. Nếu cha là Canvas phủ màn hình thì mốc đó là góc màn hình. Nếu cha là một Panel, mốc đó là góc của Panel. Khi đổi Game View từ `16:9` sang `4:3`, nhãn vẫn bám góc vì Unity lấy lại điểm mốc từ kích thước mới của object cha.
+
+#### Pivot và Position — Unity đặt điểm nào của UI tại vị trí đó?
+
+Pivot `(0.5, 0.5)` nằm ở tâm, `(0, 1)` nằm ở góc trái trên và `(0, 0.5)` nằm giữa mép trái của UI. Pivot cũng là điểm mà UI xoay hoặc đổi Scale quanh nó.
+
+Trong ví dụ hai Anchor trùng nhau, **Pos X** và **Pos Y** là độ lệch từ Anchor đến Pivot. X dương đi sang phải, Y dương đi lên.
+
+| Thông số trong ảnh | Ý nghĩa |
+| --- | --- |
+| `Pos X = 98` | Tâm UI nằm bên phải Anchor 98 đơn vị |
+| `Pos Y = -37` | Tâm UI nằm thấp hơn Anchor 37 đơn vị |
+| `Width = 160` | Hình chữ nhật rộng 160 đơn vị |
+| `Height = 36` | Hình chữ nhật cao 36 đơn vị |
+
+Vì Pivot ở tâm, khoảng cách từ mép trái UI tới mép trái của cha là `98 - 160 / 2 = 18` đơn vị. Khoảng cách từ mép trên UI tới mép trên của cha là `37 - 36 / 2 = 19` đơn vị. Cũng có thể đặt cả Anchor và Pivot tại góc trái trên `(0, 1)`, rồi nhập `Pos X = 18` và `Pos Y = -19` để có cùng bố cục. Lúc này hai giá trị Position thể hiện trực tiếp khoảng lệch của góc trái trên.
+
+#### Stretch — Khi nào UI đổi kích thước theo object cha?
+
+Anchor hoạt động riêng trên mỗi trục. Khi Min và Max trùng nhau trên một trục, UI có một điểm mốc trên trục đó. Khi Min và Max khác nhau, UI có thể giãn giữa hai mốc.
+
+**Ví dụ.** Đặt `Anchor Min = (0, 0)` và `Anchor Max = (1, 0)` để làm một thanh bám đáy và giãn theo chiều ngang.
+
+- Trên trục X, Anchor bám mép trái và mép phải. Inspector hiện **Left** và **Right** để chỉnh hai lề.
+- Trên trục Y, cả hai Anchor đều bám đáy. Inspector vẫn hiển thị **Pos Y** và **Height**.
+
+Nếu hai lề đều bằng `30`, cha rộng `600` thì thanh rộng `540`. Khi cha thu còn `400`, thanh rộng `340` và hai lề vẫn bằng `30`.
+
+#### Rotation, Scale và Canvas Scaler
+
+- **Rotation Z** xoay UI trong mặt phẳng màn hình quanh Pivot. Đặt `Z = 15` để nhãn xoay 15 độ.
+- **Scale X** đổi chiều rộng hiển thị quanh Pivot. Nếu `Width = 160` và `Scale X = 2`, Width trong Inspector vẫn là `160` nhưng UI hiển thị rộng gấp đôi. Với Pivot X bằng `0`, thanh giãn từ mép trái. Với Pivot X bằng `0.5`, thanh giãn về cả hai phía.
+- **Pos Z** là độ lệch theo chiều sâu. Với UI của ví dụ **Screen Space – Overlay**, có thể để `0`.
+- **Canvas Scaler** điều chỉnh tỉ lệ hiển thị của Canvas. Trong chế độ **Scale With Screen Size**, `Width = 160` là 160 đơn vị bố cục. Số pixel hiển thị phụ thuộc tỉ lệ Canvas ở kích thước màn hình hiện tại.
+
+**Kiểm tra nhanh.** Trong ảnh, giữ nguyên Anchor và Pivot rồi tăng Width từ `160` lên `200`. Tâm có di chuyển không?
+
+**Đáp án.** Tâm giữ nguyên. Hình chữ nhật rộng thêm `40`, gồm `20` mỗi phía. Mép trái đang cách mép cha `18` nên sẽ vượt ra ngoài mép cha `2` đơn vị.
 
 **Ví dụ — `02_RectTransform`.** Đổi Game View từ **16:9** sang **4:3**. Hai nhãn **Top Left** và **Top Right** bám hai góc, còn thanh **Stretch** ở đáy đổi chiều rộng. Chọn `Left pivot sample` và tăng **Scale X** từ `1` lên `2` để thấy thanh giãn từ mép trái. Sau đó đặt lại Scale X về `1`, đổi **Pivot X** từ `0` sang `0.5` rồi tăng Scale X lần nữa để xem thanh giãn quanh tâm. Canvas dùng **Scale With Screen Size** với độ phân giải tham chiếu **1280 × 720**.
 
